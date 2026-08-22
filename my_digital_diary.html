@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Digital Diary</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#ffffff; --text:#342d36; --muted:#8f818d;
+  --accent:#d98bb2; --accent2:#f4d6e5; --border:#f0dce7;
+  --shadow:0 12px 35px rgba(75,42,62,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{padding:28px 20px;border-right:1px solid var(--border);background:rgba(255,255,255,.7);backdrop-filter:blur(14px)}
+.logo{font-size:24px;font-weight:800;margin-bottom:30px}
+.logo span{color:var(--accent)}
+.nav button{display:block;width:100%;text-align:left;padding:12px 14px;margin:5px 0;border-radius:12px;background:transparent;color:var(--text)}
+.nav button.active,.nav button:hover{background:var(--accent2)}
+.customize{margin-top:30px;padding:16px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+.customize h4{margin:0 0 10px}
+main{padding:30px;max-width:1450px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:25px}
+.top h1{margin:0;font-size:32px}
+.date-label{color:var(--muted);margin-top:5px}
+.btn{padding:11px 15px;border-radius:12px;background:var(--accent);color:white;font-weight:700}
+.btn.secondary{background:var(--accent2);color:var(--text)}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.card h2,.card h3{margin-top:0}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.calendar-head button{background:var(--accent2);width:35px;height:35px;border-radius:10px}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.week div{text-align:center;font-size:12px;color:var(--muted);padding:7px}
+.day{min-height:78px;border:1px solid var(--border);border-radius:13px;padding:8px;background:#fff;position:relative}
+.day.muted{opacity:.35}
+.day.today{outline:2px solid var(--accent)}
+.day.selected{background:var(--accent2)}
+.day .num{font-weight:700}
+.day .dot{position:absolute;right:7px;bottom:7px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.day .mini{position:absolute;left:7px;bottom:6px;font-size:17px}
+.entry-title{font-size:25px;font-weight:800}
+.mood-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.mood{padding:9px 12px;border-radius:12px;background:#fff0f6;border:1px solid var(--border)}
+.mood.selected{background:var(--accent);color:#fff}
+textarea{width:100%;min-height:150px;border:1px solid var(--border);border-radius:15px;padding:14px;resize:vertical;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+.upload{border:2px dashed var(--border);padding:20px;text-align:center;border-radius:18px;margin-top:15px}
+.media{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.media-item{aspect-ratio:1;border-radius:14px;overflow:hidden;background:#f8edf3;position:relative}
+.media-item img,.media-item video{width:100%;height:100%;object-fit:cover}
+.media-item .remove{position:absolute;right:6px;top:6px;border-radius:50%;width:28px;height:28px;background:rgba(0,0,0,.65);color:white}
+.settings{display:none;position:fixed;inset:0;background:rgba(30,20,28,.35);z-index:5;padding:30px}
+.modal{max-width:480px;margin:auto;background:var(--card);border-radius:24px;padding:25px;box-shadow:var(--shadow)}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid var(--border)}
+input[type=color]{width:50px;height:38px;border:0;background:none}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{display:none}.grid{grid-template-columns:1fr}main{padding:18px}.media{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">My <span>Diary</span> ♡</div>
+  <div class="nav">
+    <button class="active">🏠 Dashboard</button>
+    <button>📅 Calendar</button>
+    <button>📖 Memories</button>
+    <button>⭐ Favorites</button>
+  </div>
+  <div class="customize">
+    <h4>🎨 Make it yours</h4>
+    <div class="small">Change the colors, mood and diary style anytime.</div>
+    <button class="btn secondary" style="margin-top:12px;width:100%" onclick="openSettings()">Customize</button>
+  </div>
+</aside>
+
+<main>
+  <div class="top">
+    <div>
+      <h1>Good day, journaler ✨</h1>
+      <div class="date-label" id="todayLabel"></div>
+    </div>
+    <button class="btn" onclick="saveEntry()">💾 Save entry</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="calendar-head">
+        <button onclick="changeMonth(-1)">‹</button>
+        <h2 id="monthTitle"></h2>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="week">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="days" id="calendar"></div>
+    </section>
+
+    <section class="card">
+      <div class="entry-title" id="entryDate"></div>
+      <div class="small">How are you feeling today?</div>
+      <div class="mood-row" id="moods"></div>
+      <textarea id="journal" placeholder="Write anything you want to remember..."></textarea>
+      <div class="upload">
+        <strong>📷 Add photos & videos</strong><br>
+        <span class="small">Your demo keeps them in this browser using local storage.</span><br><br>
+        <input id="mediaInput" type="file" accept="image/*,video/*" multiple>
+      </div>
+      <div class="media" id="media"></div>
+    </section>
+  </div>
+</main>
+</div>
+
+<div class="settings" id="settings" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2>Customize your diary 🎨</h2>
+    <div class="setting-row"><span>Accent color</span><input type="color" id="accentPicker" value="#d98bb2"></div>
+    <div class="setting-row"><span>Background</span><input type="color" id="bgPicker" value="#fff8fb"></div>
+    <div class="setting-row"><span>Card color</span><input type="color" id="cardPicker" value="#ffffff"></div>
+    <div class="setting-row"><span>Font size</span>
+      <select id="fontSize"><option value="15px">Small</option><option value="16px" selected>Normal</option><option value="18px">Large</option></select>
+    </div>
+    <button class="btn" style="margin-top:18px;width:100%" onclick="applySettings()">Apply</button>
+    <button class="btn secondary" style="margin-top:8px;width:100%" onclick="closeSettings()">Close</button>
+  </div>
+</div>
+
+<script>
+const moods=[["😊","Happy"],["😍","Loved"],["😌","Calm"],["😎","Excited"],["😂","Silly"],["😔","Sad"],["😤","Angry"],["😴","Tired"]];
+let selectedDate=new Date(); selectedDate.setHours(0,0,0,0);
+let viewDate=new Date(selectedDate);
+let entries=JSON.parse(localStorage.getItem("diaryEntries")||"{}");
+let currentMedia=[];
+
+function key(d){return d.toISOString().slice(0,10)}
+function niceDate(d){return d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}
+function render(){
+  document.getElementById("todayLabel").textContent=new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+  document.getElementById("monthTitle").textContent=viewDate.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  document.getElementById("entryDate").textContent=niceDate(selectedDate);
+  renderCalendar(); loadEntry();
+}
+function renderCalendar(){
+ const el=document.getElementById("calendar"); el.innerHTML="";
+ const y=viewDate.getFullYear(), m=viewDate.getMonth();
+ const first=new Date(y,m,1).getDay(), count=new Date(y,m+1,0).getDate();
+ for(let i=0;i<first;i++){let x=document.createElement("div");x.className="day muted";el.appendChild(x)}
+ for(let n=1;n<=count;n++){
+   let d=new Date(y,m,n), k=key(d), x=document.createElement("button");
+   x.className="day"+(key(d)===key(selectedDate)?" selected":"")+(key(d)===key(new Date())?" today":"");
+   let e=entries[k]; x.innerHTML='<span class="num">'+n+'</span>'+(e?.mood?'<span class="mini">'+e.mood+'</span>':'')+(e?.text||e?.media?.length?'<span class="dot"></span>':'');
+   x.onclick=()=>{selectedDate=d;render()};el.appendChild(x);
+ }
+}
+function loadEntry(){
+ const e=entries[key(selectedDate)]||{};
+ document.getElementById("journal").value=e.text||"";
+ document.getElementById("moods").innerHTML=moods.map(([emoji,name])=>`<button class="mood ${e.mood===emoji?'selected':''}" onclick="pickMood('${emoji}')">${emoji} ${name}</button>`).join("");
+ currentMedia=e.media||[];
+ renderMedia();
+}
+function pickMood(m){let e=entries[key(selectedDate)]||{};e.mood=m;entries[key(selectedDate)]=e;localStorage.setItem("diaryEntries",JSON.stringify(entries));loadEntry();renderCalendar()}
+function saveEntry(){
+ let e=entries[key(selectedDate)]||{};
+ e.text=document.getElementById("journal").value;e.media=currentMedia;
+ entries[key(selectedDate)]=e;localStorage.setItem("diaryEntries",JSON.stringify(entries));
+ alert("Diary entry saved 💗");
+ renderCalendar();
+}
+document.getElementById("mediaInput").addEventListener("change",async ev=>{
+ for(const file of ev.target.files){
+   const reader=new FileReader();
+   reader.onload=e=>{currentMedia.push({type:file.type.startsWith("video")?"video":"image",src:e.target.result,name:file.name});renderMedia();};
+   reader.readAsDataURL(file);
+ }
+});
+function renderMedia(){
+ document.getElementById("media").innerHTML=currentMedia.map((x,i)=>`<div class="media-item">${x.type==="video"?`<video src="${x.src}" controls></video>`:`<img src="${x.src}">`}<button class="remove" onclick="removeMedia(${i})">×</button></div>`).join("");
+}
+function removeMedia(i){currentMedia.splice(i,1);renderMedia()}
+function changeMonth(n){viewDate.setMonth(viewDate.getMonth()+n);renderCalendar()}
+function openSettings(){document.getElementById("settings").style.display="block"}
+function closeSettings(){document.getElementById("settings").style.display="none"}
+function applySettings(){
+ document.documentElement.style.setProperty("--accent",accentPicker.value);
+ document.documentElement.style.setProperty("--bg",bgPicker.value);
+ document.documentElement.style.setProperty("--card",cardPicker.value);
+ document.body.style.fontSize=fontSize.value;
+ localStorage.setItem("diaryTheme",JSON.stringify({accent:accentPicker.value,bg:bgPicker.value,card:cardPicker.value,font:fontSize.value}));
+ closeSettings();
+}
+(function(){let t=JSON.parse(localStorage.getItem("diaryTheme")||"null");if(t){accentPicker.value=t.accent;bgPicker.value=t.bg;cardPicker.value=t.card;fontSize.value=t.font;applySettings()}render()})();
+</script>
+</body>
+</html>
